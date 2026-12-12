@@ -186,7 +186,7 @@ final class FacebookMedia {
             if (matches(DIGITS, id)) return Uri.parse("https://www.facebook.com/reel/" + id + "/");
             return null;
         }
-        if ("video".equals(lowerHost) || "watch".equals(lowerHost)) {
+        if ("video".equals(lowerHost) || "watch".equals(lowerHost) || "fullscreen_video".equals(lowerHost)) {
             String id = query(uri, "v");
             if (id == null) id = query(uri, "id");
             if (id == null && !segs.isEmpty()) id = segs.get(0);
@@ -306,11 +306,6 @@ final class FacebookMedia {
     static Result fetch(Uri link) {
         Kind initialKind = classify(link);
         if (initialKind == Kind.NONE) return null;
-        if (java.net.CookieHandler.getDefault() != null) {
-            android.util.Log.w("HushMessenger", LinkPlayer.KEY
-                + ": process has a default CookieHandler, skipping cookieless Facebook media fetch");
-            return null;
-        }
 
         String next = toDesktopFetchUrl(link);
         for (int hop = 0; hop <= MAX_HOPS; hop++) {
@@ -322,6 +317,7 @@ final class FacebookMedia {
                 connection.setUseCaches(false);
                 connection.setConnectTimeout(TIMEOUT_MS);
                 connection.setReadTimeout(TIMEOUT_MS);
+                connection.setRequestProperty("Cookie", "");
                 connection.setRequestProperty("User-Agent", DESKTOP_UA);
                 connection.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
                 connection.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag() + ",en-US;q=0.9,en;q=0.8");

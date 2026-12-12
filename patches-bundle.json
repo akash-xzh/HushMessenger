@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-12T15:25:00",
-  "description": "HushMessenger v0.32.1 patches Messenger 588.1.0.66.98 (requires Morphe Manager 2.8.0+).\n\n### New in v0.32.1\n\n- **Native Facebook Reels / Videos in chat**: Tapping a shared Facebook Reel or Video XMA card now intercepts native `fb://` hand-offs and streams the video directly inside Messenger with native playback controls (play/pause, seek bar, mute, fullscreen) and displays the author and full video title/caption as an attachment.\n- **Native Facebook Image & Text Posts in chat**: Tapping a shared Facebook post (`/share/p/`, `/posts/`, `/photo`, `/photos/`, `/groups/.../posts/`, `/permalink.php`) now opens the full post caption together with all post images in an inline gallery (with image counter, next/prev navigation, and thumbnail strip) right inside Messenger.\n- Private or login-gated Facebook links automatically fall back to the Facebook app.",
-  "download_url": "https://github.com/akash-xzh/HushMessenger/releases/download/v0.32.1/patches-0.32.1.mpp",
+  "created_at": "2026-12-12T15:48:00",
+  "description": "HushMessenger v0.32.2 patches Messenger 588.1.0.66.98 (requires Morphe Manager 2.8.0+).\n\n### Fixed in v0.32.2\n\n- Fixed Facebook Reels/Videos and Image Posts flickering twice and falling back to the browser when Messenger registers a process-wide `CookieHandler`.\n- Added `fb://fullscreen_video/` scheme unwrapping.\n\n### Features\n\n- **Native Facebook Reels / Videos in chat**: Direct native video streaming with play/pause, seek bar, mute, fullscreen, and author + full video title/caption attachment.\n- **Native Facebook Image & Text Posts in chat**: Full post caption + all post images together in an inline multi-image gallery.",
+  "download_url": "https://github.com/akash-xzh/HushMessenger/releases/download/v0.32.2/patches-0.32.2.mpp",
   "signature_download_url": "",
-  "version": "0.32.1",
+  "version": "0.32.2",
   "public_key": "e2w6Zau+qAy0SAvkbEZMOY6OqIFUThCIV1mtGV0XcF4="
 }
