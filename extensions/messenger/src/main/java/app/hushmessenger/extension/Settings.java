@@ -885,6 +885,15 @@ public final class Settings {
         }
     }
 
+    public static boolean playChatLink(android.content.Context context, android.net.Uri primary, android.net.Uri fallback) {
+        try {
+            return enabled(LinkPlayer.KEY) && LinkPlayer.playChat(context, primary, fallback);
+        } catch (RuntimeException | LinkageError error) {
+            hookFailedPrivately(LinkPlayer.KEY, "Can't play that link in the chat", error);
+            return false;
+        }
+    }
+
     static final String MQTT_TELEMETRY = "mqtt_telemetry";
     /** The topics Messenger publishes its own connection logging on. Messages, typing and presence use other topics. */
     static final Set<String> MQTT_TELEMETRY_TOPICS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList("/mqtt_health_stats", "/fbns_exp_logging")));

@@ -225,13 +225,43 @@ final class LinkPlayer {
     }
 
     /**
+     * When true (the default in production), Facebook Reels, videos, and image/text posts open in
+     * {@link FacebookMediaSheet} (native video streaming with title/caption, or multi-image post
+     * gallery) instead of the legacy WebView embed. Existing WebView-embed unit tests may toggle
+     * this off to exercise {@link LinkPlayerSheet}'s Facebook iframe path directly.
+     */
+    static volatile boolean nativeFacebookMedia = true;
+
+    /**
      * Puts [link] up in the player over [context]. Answers no, and leaves the tap to Messenger, when the link isn't a
-     * video page or the player couldn't reach the screen, so a link is never swallowed by a window that didn't open.
+     * video or Facebook media page or the player couldn't reach the screen, so a link is never swallowed by a window
+     * that didn't open.
      */
     static boolean play(Context context, Uri link) {
+        if (nativeFacebookMedia) {
+            Uri fb = FacebookMedia.normalize(link, null);
+            if (fb != null) {
+                return FacebookMediaSheet.show(context, fb, FacebookMedia.classify(fb));
+            }
+        }
         Embed embed = embedFor(link);
         if (embed == null) return false;
         return LinkPlayerSheet.show(context, link, embed);
+    }
+
+    /**
+     * Chat link entry point receiving both the primary URI (which may be a native {@code fb://} XMA
+     * CTA URI) and the fallback web URI from Messenger's chat link opener.
+     */
+    static boolean playChat(Context context, Uri primary, Uri fallback) {
+        if (nativeFacebookMedia) {
+            Uri fb = FacebookMedia.normalize(primary, fallback);
+            if (fb != null) {
+                return FacebookMediaSheet.show(context, fb, FacebookMedia.classify(fb));
+            }
+        }
+        if (play(context, primary)) return true;
+        return fallback != null && !fallback.equals(primary) && play(context, fallback);
     }
 
     /** The apps a link on [link]'s site opens in, best first, or none when it isn't one of the four platforms. */

@@ -283,10 +283,12 @@ class LinkPlayerTest {
             val before = method.code()
             injectControl(LINK_PLAYER, mapOf(LINK_PLAYER to listOf(method)))
             val code = method.code()
-            assertEquals(LINK_PLAYER_HELPER, code[0].ref(), id)
+            val expectedHelper = if (id == SYNTHETIC_CHAT_LINK) LINK_PLAYER_CHAT_HELPER else LINK_PLAYER_HELPER
+            val expectedCount = if (id == SYNTHETIC_CHAT_LINK) 3 else 2
+            assertEquals(expectedHelper, code[0].ref(), id)
             assertEquals(Opcode.INVOKE_STATIC_RANGE, code[0].opcode, id)
             assertEquals(screen, (code[0] as RegisterRangeInstruction).startRegister, id)
-            assertEquals(2, (code[0] as RegisterRangeInstruction).registerCount, id)
+            assertEquals(expectedCount, (code[0] as RegisterRangeInstruction).registerCount, id)
             assertEquals(Opcode.MOVE_RESULT, code[1].opcode, id)
             assertEquals(0, (code[1] as OneRegisterInstruction).registerA, id)
             assertEquals(Opcode.IF_EQZ, code[2].opcode, id)
@@ -408,7 +410,8 @@ class LinkPlayerTest {
                 injectControl(LINK_PLAYER, mapOf(LINK_PLAYER to listOf(method)))
                 val after = method.code()
                 val gate = site?.start ?: 0
-                assertEquals(LINK_PLAYER_HELPER, after[gate].ref(), label)
+                val expectedHelper = if (opener.isChatLinkOpen()) LINK_PLAYER_CHAT_HELPER else LINK_PLAYER_HELPER
+                assertEquals(expectedHelper, after[gate].ref(), label)
                 assertEquals(Opcode.IF_EQZ, after[gate + 2].opcode, label)
                 assertEquals(gate + 4, (after[gate + 2] as BuilderOffsetInstruction).target.location.index, label)
                 if (site != null && launch != null) {

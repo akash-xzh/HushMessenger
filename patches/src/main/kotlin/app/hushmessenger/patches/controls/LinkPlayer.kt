@@ -28,6 +28,9 @@ private const val LINK_URI = "Landroid/net/Uri;"
 /** Takes the tapped link and the screen it was tapped on, and says whether Hush has it playing. */
 internal const val LINK_PLAYER_HELPER = "$SETTINGS->playVideoLink(${LINK_CONTEXT}${LINK_URI})Z"
 
+/** Chat link opener entry point that passes both the primary (possibly fb://) URI and the fallback web URI. */
+internal const val LINK_PLAYER_CHAT_HELPER = "$SETTINGS->playChatLink(${LINK_CONTEXT}${LINK_URI}${LINK_URI})Z"
+
 /**
  * The opener every link inside Messenger funnels into: the tap on a link in a message goes through the message
  * handler, the taps everywhere else through the one-line wrapper, and both land here with the link as the second
@@ -171,7 +174,10 @@ internal fun Method.bloksLaunchSite(): BloksLaunchSite? {
 
 /** A method that already asks the extension, which a second pass leaves alone. */
 private fun Method.linkPlayerHooked(): Boolean =
-    implementation?.instructions?.any { it.linkCall()?.toString() == LINK_PLAYER_HELPER } == true
+    implementation?.instructions?.any {
+        val ref = it.linkCall()?.toString()
+        ref == LINK_PLAYER_HELPER || ref == LINK_PLAYER_CHAT_HELPER
+    } == true
 
 internal fun findLinkPlayer(classes: Iterable<ClassDef>): List<Method> =
     classes.flatMap { it.methods }.filter {
@@ -210,9 +216,14 @@ internal fun MutableMethod.injectLinkPlayer() {
     if (linkPlayerHooked()) return
     if (isBloksLinkOpen()) return injectBloksLinkPlayer()
     val screen = screenRegister()
+    val (endRegister, helper) = if (isChatLinkOpen()) {
+        (screen + 2) to LINK_PLAYER_CHAT_HELPER
+    } else {
+        (screen + 1) to LINK_PLAYER_HELPER
+    }
     // A range call, since the openers carry their arguments high enough that a plain invoke-static can't reach them.
     addInstructionsWithLabels(0, """
-        invoke-static/range {p$screen .. p${screen + 1}}, $LINK_PLAYER_HELPER
+        invoke-static/range {p$screen .. p$endRegister}, $helper
         move-result v0
         if-eqz v0, :stock_open
         return-void

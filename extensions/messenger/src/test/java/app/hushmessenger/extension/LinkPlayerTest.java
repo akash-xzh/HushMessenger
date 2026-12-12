@@ -33,6 +33,7 @@ public class LinkPlayerTest {
     private String shareAnswer;
 
     @Before public void reset() {
+        LinkPlayer.nativeFacebookMedia = false;
         lookedAt.clear();
         shareAnswer = null;
         LinkPlayerSheet.lookup = (share, agent) -> {
@@ -53,6 +54,7 @@ public class LinkPlayerTest {
     }
 
     @After public void restore() {
+        LinkPlayer.nativeFacebookMedia = true;
         LinkPlayerSheet showing = LinkPlayerSheet.showing;
         if (showing != null) showing.close();
         LinkPlayerSheet.cookies = realJar;
